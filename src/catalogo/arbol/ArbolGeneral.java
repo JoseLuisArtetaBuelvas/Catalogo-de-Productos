@@ -113,6 +113,64 @@ public class ArbolGeneral<T> {
         return ruta;
     }
 
+    /**
+     * Reemplaza el dato de un nodo conservando su padre y sus hijos.
+     * La nueva clave debe ser la misma, para no romper las búsquedas.
+     */
+    public void modificar(String claveNodo, T nuevoDato) {
+        NodoArbol<T> nodo = buscar(claveNodo);
+        if (nodo == null) {
+            throw new IllegalArgumentException("No existe el elemento " + claveNodo);
+        }
+        if (!clave.apply(nuevoDato).equalsIgnoreCase(clave.apply(nodo.getDato()))) {
+            throw new IllegalArgumentException("El código de un elemento no se puede cambiar");
+        }
+        nodo.setDato(nuevoDato);
+    }
+
+    /**
+     * Elimina una hoja. Política: no se elimina un nodo que tenga descendientes,
+     * para no perder en silencio todo lo que cuelga de él; primero hay que vaciarlo o mover sus hijos.
+     *
+     * @return el dato eliminado
+     */
+    public T eliminar(String claveNodo) {
+        NodoArbol<T> nodo = buscar(claveNodo);
+        if (nodo == null) {
+            throw new IllegalArgumentException("No existe el elemento " + claveNodo);
+        }
+        if (nodo.esRaiz()) {
+            throw new IllegalArgumentException("No se puede eliminar la raíz del árbol");
+        }
+        if (!nodo.esHoja()) {
+            throw new IllegalArgumentException(clave.apply(nodo.getDato()) + " tiene "
+                    + nodo.getHijos().size() + " elemento(s) dentro; muévalos o elimínelos primero");
+        }
+        nodo.getPadre().quitarHijo(nodo);
+        tamanio--;
+        return nodo.getDato();
+    }
+
+    /**
+     * Cambia de padre a un nodo junto con todo su subárbol.
+     * Se impide mover un nodo dentro de sí mismo o de sus descendientes, porque formaría un ciclo.
+     */
+    public void mover(String claveNodo, String claveNuevoPadre) {
+        NodoArbol<T> nodo = buscar(claveNodo);
+        NodoArbol<T> nuevoPadre = buscar(claveNuevoPadre);
+        if (nodo == null || nuevoPadre == null) {
+            throw new IllegalArgumentException("No existe " + (nodo == null ? claveNodo : claveNuevoPadre));
+        }
+        if (nodo.esRaiz()) {
+            throw new IllegalArgumentException("No se puede mover la raíz del árbol");
+        }
+        if (esDescendiente(nuevoPadre, nodo)) {
+            throw new IllegalArgumentException("No se puede mover un elemento dentro de sí mismo o de sus descendientes");
+        }
+        nodo.getPadre().quitarHijo(nodo);
+        nuevoPadre.agregarHijo(nodo);
+    }
+
     /** Verifica si posibleDescendiente está dentro del subárbol de ancestro (o es el mismo nodo). */
     public boolean esDescendiente(NodoArbol<T> posibleDescendiente, NodoArbol<T> ancestro) {
         for (NodoArbol<T> actual = posibleDescendiente; actual != null; actual = actual.getPadre()) {
