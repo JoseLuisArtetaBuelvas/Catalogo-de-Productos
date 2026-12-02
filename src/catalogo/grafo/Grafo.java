@@ -182,6 +182,28 @@ public class Grafo<T, R> {
         return orden;
     }
 
+    /**
+     * Recorrido en profundidad (DFS) recursivo. Desde cada vértice se sigue al primer vecino
+     * no visitado y se continúa desde él tan lejos como se pueda; solo cuando un vértice ya no
+     * tiene vecinos sin visitar se regresa (la pila de llamadas hace de pila) y se prueba el siguiente.
+     */
+    public List<T> dfs(T inicio) {
+        validarVertice(inicio);
+        List<T> orden = new ArrayList<>();
+        dfs(inicio, new HashSet<>(), orden);
+        return orden;
+    }
+
+    private void dfs(T actual, Set<T> visitados, List<T> orden) {
+        visitados.add(actual);
+        orden.add(actual);
+        for (Arista<T, R> arista : adyacencias.get(actual)) {
+            if (!visitados.contains(arista.getDestino())) {
+                dfs(arista.getDestino(), visitados, orden);
+            }
+        }
+    }
+
     private void validarVertice(T vertice) {
         if (!adyacencias.containsKey(vertice)) {
             throw new IllegalArgumentException("No existe el vértice " + vertice);
