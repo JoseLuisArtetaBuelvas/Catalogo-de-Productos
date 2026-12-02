@@ -3,8 +3,10 @@ package catalogo.grafo;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Queue;
@@ -202,6 +204,65 @@ public class Grafo<T, R> {
                 dfs(arista.getDestino(), visitados, orden);
             }
         }
+    }
+
+    // ------------------------------------------------------------------ problemas sobre el grafo
+
+    /**
+     * Camino con la menor cantidad de conexiones entre origen y destino.
+     * Es un BFS que además guarda, para cada vértice descubierto, desde qué vértice se llegó
+     * (su predecesor). Como BFS descubre los vértices en orden de distancia, la primera vez que
+     * aparece el destino se llegó por un camino mínimo; se reconstruye siguiendo los predecesores.
+     *
+     * @return la lista de vértices del camino (origen ... destino) o una lista vacía si no hay camino
+     */
+    public List<T> caminoMasCorto(T origen, T destino) {
+        validarVertice(origen);
+        validarVertice(destino);
+        Map<T, T> predecesor = new HashMap<>();
+        Set<T> visitados = new HashSet<>();
+        Queue<T> cola = new ArrayDeque<>();
+        visitados.add(origen);
+        cola.add(origen);
+        while (!cola.isEmpty()) {
+            T actual = cola.poll();
+            if (actual.equals(destino)) {
+                LinkedList<T> camino = new LinkedList<>();
+                for (T paso = destino; paso != null; paso = predecesor.get(paso)) {
+                    camino.addFirst(paso);
+                }
+                return camino;
+            }
+            for (Arista<T, R> arista : adyacencias.get(actual)) {
+                if (visitados.add(arista.getDestino())) {
+                    predecesor.put(arista.getDestino(), actual);
+                    cola.add(arista.getDestino());
+                }
+            }
+        }
+        return new ArrayList<>();
+    }
+
+    public boolean existeCamino(T origen, T destino) {
+        return !caminoMasCorto(origen, destino).isEmpty();
+    }
+
+    /**
+     * Componentes conexos: grupos de vértices entre los que existe algún camino.
+     * Se lanza un DFS desde cada vértice que todavía no pertenece a ningún grupo;
+     * todo lo que ese DFS alcanza forma un componente.
+     */
+    public List<List<T>> componentesConexos() {
+        List<List<T>> componentes = new ArrayList<>();
+        Set<T> visitados = new HashSet<>();
+        for (T vertice : adyacencias.keySet()) {
+            if (!visitados.contains(vertice)) {
+                List<T> componente = new ArrayList<>();
+                dfs(vertice, visitados, componente);
+                componentes.add(componente);
+            }
+        }
+        return componentes;
     }
 
     private void validarVertice(T vertice) {
