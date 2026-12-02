@@ -1,10 +1,12 @@
 package catalogo.arbol;
 
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.Deque;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Objects;
+import java.util.Queue;
 import java.util.function.Function;
 
 /**
@@ -169,6 +171,90 @@ public class ArbolGeneral<T> {
         }
         nodo.getPadre().quitarHijo(nodo);
         nuevoPadre.agregarHijo(nodo);
+    }
+
+    // ------------------------------------------------------------------ recorridos
+
+    /**
+     * Preorden (profundidad): primero el nodo y luego, de izquierda a derecha, el subárbol de cada hijo.
+     * Cada categoría aparece antes que todo su contenido.
+     */
+    public List<NodoArbol<T>> preorden() {
+        List<NodoArbol<T>> resultado = new ArrayList<>();
+        preorden(raiz, resultado);
+        return resultado;
+    }
+
+    private void preorden(NodoArbol<T> nodo, List<NodoArbol<T>> resultado) {
+        resultado.add(nodo);
+        for (NodoArbol<T> hijo : nodo.getHijos()) {
+            preorden(hijo, resultado);
+        }
+    }
+
+    /**
+     * Postorden (profundidad): primero los subárboles de los hijos y al final el nodo.
+     * Cada categoría aparece después de todo su contenido; la raíz queda de última.
+     */
+    public List<NodoArbol<T>> postorden() {
+        List<NodoArbol<T>> resultado = new ArrayList<>();
+        postorden(raiz, resultado);
+        return resultado;
+    }
+
+    private void postorden(NodoArbol<T> nodo, List<NodoArbol<T>> resultado) {
+        for (NodoArbol<T> hijo : nodo.getHijos()) {
+            postorden(hijo, resultado);
+        }
+        resultado.add(nodo);
+    }
+
+    /**
+     * Por niveles (amplitud): usa una cola; se visita la raíz, luego todos los nodos del nivel 1,
+     * luego los del nivel 2, etc. El resultado viene agrupado por nivel.
+     */
+    public List<List<NodoArbol<T>>> porNiveles() {
+        List<List<NodoArbol<T>>> niveles = new ArrayList<>();
+        Queue<NodoArbol<T>> cola = new ArrayDeque<>();
+        cola.add(raiz);
+        while (!cola.isEmpty()) {
+            int enEsteNivel = cola.size();
+            List<NodoArbol<T>> nivel = new ArrayList<>();
+            for (int i = 0; i < enEsteNivel; i++) {
+                NodoArbol<T> actual = cola.poll();
+                nivel.add(actual);
+                cola.addAll(actual.getHijos());
+            }
+            niveles.add(nivel);
+        }
+        return niveles;
+    }
+
+    // ------------------------------------------------------------------ representación
+
+    /** Dibuja el árbol completo con ramas de texto. */
+    public String dibujar(Function<T, String> formato) {
+        return dibujar(raiz, formato);
+    }
+
+    /** Dibuja el subárbol que empieza en el nodo indicado. */
+    public String dibujar(NodoArbol<T> desde, Function<T, String> formato) {
+        StringBuilder sb = new StringBuilder(formato.apply(desde.getDato())).append('\n');
+        List<NodoArbol<T>> hijos = desde.getHijos();
+        for (int i = 0; i < hijos.size(); i++) {
+            dibujar(hijos.get(i), "", i == hijos.size() - 1, formato, sb);
+        }
+        return sb.toString();
+    }
+
+    private void dibujar(NodoArbol<T> nodo, String prefijo, boolean ultimo,
+                         Function<T, String> formato, StringBuilder sb) {
+        sb.append(prefijo).append(ultimo ? "└── " : "├── ").append(formato.apply(nodo.getDato())).append('\n');
+        String prefijoHijos = prefijo + (ultimo ? "    " : "│   ");
+        List<NodoArbol<T>> hijos = nodo.getHijos();
+        for (int i = 0; i < hijos.size(); i++) {
+            dibujar(hijos.get(i), prefijoHijos, i == hijos.size() - 1, formato, sb);
+        }
     }
 
     /** Verifica si posibleDescendiente está dentro del subárbol de ancestro (o es el mismo nodo). */
