@@ -1,10 +1,13 @@
 package catalogo.grafo;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Queue;
 import java.util.Set;
 
 /**
@@ -135,6 +138,48 @@ public class Grafo<T, R> {
     /** Grado: número de conexiones del vértice (en un grafo no dirigido entrada = salida). */
     public int grado(T vertice) {
         return aristasDe(vertice).size();
+    }
+
+    // ------------------------------------------------------------------ recorridos
+
+    /**
+     * Recorrido en amplitud (BFS). Usa una cola: primero salen los vecinos directos del inicio
+     * (nivel 1), luego los vecinos de esos vecinos (nivel 2), y así sucesivamente.
+     * El conjunto de visitados evita volver a encolar un vértice alcanzado por otro camino.
+     *
+     * @return los vértices agrupados por su distancia (en saltos) al inicio
+     */
+    public List<List<T>> bfsPorNiveles(T inicio) {
+        validarVertice(inicio);
+        List<List<T>> niveles = new ArrayList<>();
+        Set<T> visitados = new HashSet<>();
+        Queue<T> cola = new ArrayDeque<>();
+        visitados.add(inicio);
+        cola.add(inicio);
+        while (!cola.isEmpty()) {
+            int enEsteNivel = cola.size();
+            List<T> nivel = new ArrayList<>();
+            for (int i = 0; i < enEsteNivel; i++) {
+                T actual = cola.poll();
+                nivel.add(actual);
+                for (Arista<T, R> arista : adyacencias.get(actual)) {
+                    if (visitados.add(arista.getDestino())) {
+                        cola.add(arista.getDestino());
+                    }
+                }
+            }
+            niveles.add(nivel);
+        }
+        return niveles;
+    }
+
+    /** Orden de visita del BFS en una sola lista. */
+    public List<T> bfs(T inicio) {
+        List<T> orden = new ArrayList<>();
+        for (List<T> nivel : bfsPorNiveles(inicio)) {
+            orden.addAll(nivel);
+        }
+        return orden;
     }
 
     private void validarVertice(T vertice) {
