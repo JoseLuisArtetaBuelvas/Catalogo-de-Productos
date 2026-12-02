@@ -113,6 +113,14 @@ public class PruebasCatalogo {
             lanza(() -> c.registrarCategoria("X9", "Z1", "Algo"), "padre inexistente");
         });
 
+        prueba("no se aceptan códigos vacíos ni con espacios", () -> {
+            CatalogoProductos c = nuevo();
+            lanza(() -> c.registrarCategoria("CAT", "", "Sin código"), "código vacío");
+            lanza(() -> c.registrarCategoria("CAT", "   ", "Sin código"), "código en blanco");
+            lanza(() -> c.registrarProducto("S1", "P 30", "Portátil", "Acer", 10), "código con espacio");
+            igual(34, c.getArbol().tamanio(), "no se agregó nada");
+        });
+
         prueba("recorridos del árbol", () -> {
             CatalogoProductos c = nuevo();
             var pre = c.getArbol().preorden();
