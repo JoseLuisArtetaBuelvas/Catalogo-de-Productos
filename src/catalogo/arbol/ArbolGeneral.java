@@ -2,6 +2,8 @@ package catalogo.arbol;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
+import java.util.LinkedList;
+import java.util.List;
 import java.util.Objects;
 import java.util.function.Function;
 
@@ -71,5 +73,51 @@ public class ArbolGeneral<T> {
 
     public boolean contiene(String claveBuscada) {
         return buscar(claveBuscada) != null;
+    }
+
+    /**
+     * Nivel de un nodo: cantidad de aristas desde la raíz.
+     * La raíz está en el nivel 0; se sube por la referencia al padre.
+     */
+    public int nivel(NodoArbol<T> nodo) {
+        int nivel = 0;
+        for (NodoArbol<T> actual = nodo; !actual.esRaiz(); actual = actual.getPadre()) {
+            nivel++;
+        }
+        return nivel;
+    }
+
+    /** Altura del árbol completo. */
+    public int altura() {
+        return altura(raiz);
+    }
+
+    /**
+     * Altura del subárbol: aristas del camino más largo desde el nodo hasta una hoja.
+     * Una hoja tiene altura 0; un nodo interno, 1 + la mayor altura de sus hijos.
+     */
+    public int altura(NodoArbol<T> nodo) {
+        int mayor = -1;
+        for (NodoArbol<T> hijo : nodo.getHijos()) {
+            mayor = Math.max(mayor, altura(hijo));
+        }
+        return mayor + 1;
+    }
+
+    /** Camino desde la raíz hasta el nodo, en ese orden. */
+    public List<T> rutaDesdeRaiz(NodoArbol<T> nodo) {
+        LinkedList<T> ruta = new LinkedList<>();
+        for (NodoArbol<T> actual = nodo; actual != null; actual = actual.getPadre()) {
+            ruta.addFirst(actual.getDato());
+        }
+        return ruta;
+    }
+
+    /** Verifica si posibleDescendiente está dentro del subárbol de ancestro (o es el mismo nodo). */
+    public boolean esDescendiente(NodoArbol<T> posibleDescendiente, NodoArbol<T> ancestro) {
+        for (NodoArbol<T> actual = posibleDescendiente; actual != null; actual = actual.getPadre()) {
+            if (actual == ancestro) return true;
+        }
+        return false;
     }
 }
