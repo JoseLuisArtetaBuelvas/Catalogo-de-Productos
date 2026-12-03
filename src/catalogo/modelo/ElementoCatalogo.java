@@ -13,7 +13,11 @@ public abstract class ElementoCatalogo {
     private String nombre;
 
     protected ElementoCatalogo(String codigo, String nombre) {
-        this.codigo = Objects.requireNonNull(codigo).trim().toUpperCase();
+        String limpio = Objects.requireNonNull(codigo).trim().toUpperCase();
+        if (limpio.isEmpty() || limpio.chars().anyMatch(Character::isWhitespace)) {
+            throw new IllegalArgumentException("El código no puede estar vacío ni contener espacios");
+        }
+        this.codigo = limpio;
         setNombre(nombre);
     }
 
